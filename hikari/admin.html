@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hikari | Administración</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="top-nav">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/hikari-logo.png" alt="Hikari"><span>HIKARI</span></a>
+    <a class="nav-link" href="index.html">Nuevo pedido</a>
+    <a class="nav-link" href="mi-pedido.html">Mi pedido</a>
+    <a class="nav-link active" href="admin.html">Administración</a>
+    <a class="nav-link" href="productos.html">Productos</a>
+    <button class="nav-link" id="logoutBtn">Cerrar sesión</button>
+</nav>
+
+<main class="page-shell">
+    <section class="hero">
+        <img class="hero-logo" src="assets/hikari-logo.png" alt="Logo Hikari">
+        <div>
+            <p class="eyebrow">Panel privado</p>
+            <h1>Administración</h1>
+            <p>Gestiona las áreas principales del restaurante desde un espacio separado.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="header-row">
+            <div>
+                <h2>Centro de gestión</h2>
+                <p>Sesión activa como <strong>administrador</strong>.</p>
+            </div>
+        </div>
+        <div class="dashboard-grid">
+            <a class="dashboard-card" href="productos.html">
+                <div class="dashboard-icon">🍣</div>
+                <h3>Crear productos</h3>
+                <p>Agrega nuevos platos al menú y define su precio.</p>
+            </a>
+            <a class="dashboard-card" href="index.html">
+                <div class="dashboard-icon">🍜</div>
+                <h3>Tomar pedidos</h3>
+                <p>Regresa al módulo usado por el mesero.</p>
+            </a>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🌸</div>
+                <h3>Identidad Hikari</h3>
+                <p>Tema inspirado en el sol japonés, sakura y olas del logo.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import { requireAuth, logout } from "./js/auth.js";
+    if (!requireAuth()) throw new Error("No autorizado");
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        logout();
+        window.location.href = "login.html";
+    });
+</script>
+</body>
+</html>

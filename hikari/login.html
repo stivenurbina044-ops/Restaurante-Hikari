@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hikari | Acceso</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="top-nav">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/hikari-logo.png" alt="Hikari"><span>HIKARI</span></a>
+    <a class="nav-link" href="index.html">Volver a pedidos</a>
+</nav>
+
+<main class="login-page">
+    <section class="card login-card">
+        <img class="login-logo" src="assets/hikari-logo.png" alt="Hikari Sushi & Ramen">
+        <p class="eyebrow">Área privada</p>
+        <h1>Iniciar sesión</h1>
+        <div class="login-divider"></div>
+        <p class="muted">Accede a las herramientas de administración de Hikari.</p>
+        <form id="loginForm" style="margin-top:24px">
+            <div class="item">
+                <label for="user">Usuario</label>
+                <input id="user" type="text" autocomplete="username" required>
+            </div>
+            <div class="item">
+                <label for="pass">Contraseña</label>
+                <input id="pass" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="primary" type="submit">Ingresar al panel</button>
+            <div id="authMsg" class="mensaje-error"></div>
+        </form>
+        <p class="muted" style="font-size:.82rem;margin-top:20px">Usuario de prueba: <strong>admin</strong> · Contraseña: <strong>admin</strong></p>
+    </section>
+</main>
+
+<script type="module">
+    import { login, isLogged } from "./js/auth.js";
+    if (isLogged()) window.location.href = "admin.html";
+    document.getElementById("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const user = document.getElementById("user").value.trim();
+        const pass = document.getElementById("pass").value;
+        const msg = document.getElementById("authMsg");
+        if (login(user, pass)) {
+            window.location.href = "admin.html";
+        } else {
+            msg.textContent = "Usuario o contraseña incorrectos.";
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hikari | Mi pedido</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="top-nav">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/hikari-logo.png" alt="Hikari"><span>HIKARI</span></a>
+    <a class="nav-link" href="index.html">Nuevo pedido</a>
+    <a class="nav-link active" href="mi-pedido.html">Mi pedido</a>
+    <a class="nav-link" href="admin.html">Administración</a>
+</nav>
+
+<main class="page-shell">
+    <section class="hero">
+        <img class="hero-logo" src="assets/hikari-logo.png" alt="Logo Hikari">
+        <div>
+            <p class="eyebrow">Sushi & Ramen · Resumen</p>
+            <h1>Mi pedido</h1>
+            <p>Revisa los productos que has agregado, sus cantidades y el valor total antes de finalizar.</p>
+        </div>
+    </section>
+
+    <section class="card order-card">
+        <div class="header-row">
+            <div>
+                <h2>Productos pedidos</h2>
+                <p id="orderCount" class="muted"></p>
+            </div>
+            <button id="clearOrder" class="secondary" type="button">Vaciar pedido</button>
+        </div>
+
+        <div id="orderList" class="order-list"></div>
+
+        <div id="emptyOrder" class="empty-order" hidden>
+            <div class="empty-icon">🍜</div>
+            <h3>Tu pedido está vacío</h3>
+            <p class="muted">Agrega productos desde el menú para verlos aquí.</p>
+            <a class="primary order-action" href="index.html">Agregar productos</a>
+        </div>
+
+        <div id="orderSummary" class="order-summary" hidden>
+            <div><span>Subtotal</span><strong id="orderSubtotal">$0</strong></div>
+            <div><span>IVA (19%)</span><strong id="orderTax">$0</strong></div>
+            <div class="total-row"><span>Total a pagar</span><strong id="orderTotal">$0</strong></div>
+            <a class="primary order-action" href="index.html">＋ Agregar otro producto</a>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import { obtenerPedido, guardarPedido, calcularPedido } from "./js/pedidos.js";
+
+    const orderList = document.getElementById("orderList");
+    const emptyOrder = document.getElementById("emptyOrder");
+    const orderSummary = document.getElementById("orderSummary");
+    const orderCount = document.getElementById("orderCount");
+    const clearOrder = document.getElementById("clearOrder");
+    const subtotalEl = document.getElementById("orderSubtotal");
+    const taxEl = document.getElementById("orderTax");
+    const totalEl = document.getElementById("orderTotal");
+
+    const money = (value) => `$${Number(value).toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
+    function renderPedido() {
+        const pedido = obtenerPedido();
+        orderList.innerHTML = "";
+
+        if (!pedido.length) {
+            emptyOrder.hidden = false;
+            orderSummary.hidden = true;
+            clearOrder.hidden = true;
+            orderCount.textContent = "Aún no has agregado productos.";
+            return;
+        }
+
+        emptyOrder.hidden = true;
+        orderSummary.hidden = false;
+        clearOrder.hidden = false;
+
+        const cantidadTotal = pedido.reduce((sum, item) => sum + item.cantidad, 0);
+        orderCount.textContent = `${cantidadTotal} producto${cantidadTotal === 1 ? "" : "s"} en tu pedido`;
+
+        pedido.forEach((item, index) => {
+            const row = document.createElement("article");
+            row.className = "order-item";
+            row.innerHTML = `
+                <div class="order-item-icon">${index % 2 === 0 ? "🍣" : "🍜"}</div>
+                <div class="order-item-info">
+                    <h3>${item.nombre}</h3>
+                    <p>${item.cantidad} × ${money(item.precioUnitario)}</p>
+                </div>
+                <div class="order-item-price">${money(item.cantidad * item.precioUnitario)}</div>
+                <button class="remove-item" type="button" data-index="${index}" aria-label="Eliminar ${item.nombre}">×</button>
+            `;
+            orderList.appendChild(row);
+        });
+
+        const subtotal = pedido.reduce((sum, item) => sum + item.cantidad * item.precioUnitario, 0);
+        const { impuesto, total } = calcularPedido(1, subtotal);
+        subtotalEl.textContent = money(subtotal);
+        taxEl.textContent = money(impuesto);
+        totalEl.textContent = money(total);
+
+        document.querySelectorAll(".remove-item").forEach((button) => {
+            button.addEventListener("click", () => {
+                const current = obtenerPedido();
+                current.splice(Number(button.dataset.index), 1);
+                guardarPedido(current);
+                renderPedido();
+            });
+        });
+    }
+
+    clearOrder.addEventListener("click", () => {
+        if (confirm("¿Quieres eliminar todos los productos del pedido?")) {
+            guardarPedido([]);
+            renderPedido();
+        }
+    });
+
+    renderPedido();
+</script>
+</body>
+</html>
