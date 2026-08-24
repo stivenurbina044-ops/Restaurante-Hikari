@@ -46,13 +46,16 @@
             <div><span>Subtotal</span><strong id="orderSubtotal">$0</strong></div>
             <div><span>IVA (19%)</span><strong id="orderTax">$0</strong></div>
             <div class="total-row"><span>Total a pagar</span><strong id="orderTotal">$0</strong></div>
-            <a class="primary order-action" href="index.html">＋ Agregar otro producto</a>
+            <button id="finalizarPedido" class="primary order-action" type="button">✓ Finalizar pedido</button>
+            <a class="secondary order-action" href="index.html">＋ Agregar otro producto</a>
         </div>
+
+        <p id="pedidoStatus" class="muted" hidden></p>
     </section>
 </main>
 
 <script type="module">
-    import { obtenerPedido, guardarPedido, calcularPedido } from "./js/pedidos.js";
+    import { obtenerPedido, guardarPedido, calcularPedido, guardarPedidoEnFirebase } from "./js/pedidos.js";
 
     const orderList = document.getElementById("orderList");
     const emptyOrder = document.getElementById("emptyOrder");
@@ -62,6 +65,8 @@
     const subtotalEl = document.getElementById("orderSubtotal");
     const taxEl = document.getElementById("orderTax");
     const totalEl = document.getElementById("orderTotal");
+    const finalizarBtn = document.getElementById("finalizarPedido");
+    const pedidoStatus = document.getElementById("pedidoStatus");
 
     const money = (value) => `$${Number(value).toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
@@ -119,6 +124,31 @@
         if (confirm("¿Quieres eliminar todos los productos del pedido?")) {
             guardarPedido([]);
             renderPedido();
+        }
+    });
+
+    finalizarBtn.addEventListener("click", async () => {
+        const pedido = obtenerPedido();
+        if (!pedido.length) return;
+
+        finalizarBtn.disabled = true;
+        finalizarBtn.textContent = "Guardando...";
+        pedidoStatus.hidden = true;
+
+        try {
+            const idPedido = await guardarPedidoEnFirebase(pedido);
+            pedidoStatus.hidden = false;
+            pedidoStatus.textContent = `✓ ¡Pedido enviado con éxito! Número de pedido: ${idPedido}`;
+
+            guardarPedido([]); // vaciamos el carrito local, ya quedó guardado en la BD
+            renderPedido();
+        } catch (err) {
+            console.error("Error guardando pedido:", err);
+            pedidoStatus.hidden = false;
+            pedidoStatus.textContent = "✗ Hubo un error al guardar el pedido. Intenta de nuevo.";
+        } finally {
+            finalizarBtn.disabled = false;
+            finalizarBtn.textContent = "✓ Finalizar pedido";
         }
     });
 

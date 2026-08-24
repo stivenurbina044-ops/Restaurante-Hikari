@@ -9,7 +9,7 @@
 // Así, si mañana queremos probar el cálculo del IVA, no necesitamos
 // un navegador ni un formulario: solo llamamos calcularPedido().
 
-import { IVA } from "./config.js";
+import { IVA, PEDIDOS_ENDPOINT } from "./config.js";
 import { cargarMenu } from "./menu.js";
 
 const PEDIDO_KEY = "hikari_pedido_actual";
@@ -90,6 +90,43 @@ export function manejarSubmitPedido({ selectPlato, inputCantidad, inputPrecio, r
     selectPlato.value = "";
     inputCantidad.value = "";
     inputPrecio.value = "";
+}
+
+/**
+ * Envía el pedido actual a Firebase (nodo "pedidos") usando la API REST.
+ * Firebase responde con { name: "-Nxxxxx..." }, que es el ID único
+ * generado para ese pedido.
+ *
+ * @param {Array} pedido - lista de productos (la que devuelve obtenerPedido())
+ * @returns {Promise<string>} el ID generado por Firebase para este pedido
+ */
+export async function guardarPedidoEnFirebase(pedido) {
+    if (!pedido || pedido.length === 0) {
+        throw new Error("El pedido está vacío, no hay nada que guardar.");
+    }
+
+    const subtotal = pedido.reduce((sum, item) => sum + item.cantidad * item.precioUnitario, 0);
+    const { impuesto, total } = calcularPedido(1, subtotal);
+
+    const body = {
+        productos: pedido,
+        subtotal,
+        iva: impuesto,
+        total,
+        fecha: new Date().toISOString(),
+        estado: "pendiente"
+    };
+
+    const res = await fetch(PEDIDOS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+
+    if (!res.ok) throw new Error("Error al guardar el pedido en la base de datos.");
+
+    const data = await res.json();
+    return data.name; // ID generado por Firebase para este pedido
 }
 
 /**

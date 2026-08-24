@@ -7,6 +7,11 @@
 export const DB_URL = "https://restaurante-app-4198b-default-rtdb.firebaseio.com/";
 export const MENU_ENDPOINT = DB_URL + "menu.json";
 
+// Endpoint donde se guardan los pedidos finalizados por los clientes.
+// Cada pedido se guarda como un nuevo nodo dentro de "pedidos" en Firebase
+// (Firebase genera un ID único automáticamente al hacer POST).
+export const PEDIDOS_ENDPOINT = DB_URL + "pedidos.json";
+
 // IVA de Colombia usado en los cálculos de pedidos (antes estaba hardcodeado
 // dentro de la función tomarTodo()).
 export const IVA = 0.19;
